@@ -22,10 +22,10 @@ workflow.add_node("financial", financial_agent)
 workflow.set_entry_point("parser")
 
 def router(state):
-    return state.get("next_agent", END)
+    return state.get("next_agent", "END")
 
-workflow.add_conditional_edges("parser", router, {"financial": "financial", END: END})
-workflow.add_conditional_edges("financial", router, {END: END})
+workflow.add_conditional_edges("parser", router, {"financial": "financial", "END": END})
+workflow.add_conditional_edges("financial", router, {"END": END})
 
 compiled_graph = workflow.compile()
 

@@ -879,6 +879,72 @@
       sidebar.classList.toggle("sidebar-collapsed");
     });
 
+    function escapeHtml(unsafe) {
+      return String(unsafe)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatJsonToHtml(obj) {
+      if (Array.isArray(obj)) {
+        return obj
+          .map((v, i) => {
+            if (v && typeof v === "object") {
+              return formatJsonToHtml(v);
+            }
+            return `<strong>${escapeHtml(String(i))}:</strong> ${escapeHtml(String(v))}<br>`;
+          })
+          .join("");
+      }
+
+      if (obj && typeof obj === "object") {
+        return Object.entries(obj)
+          .map(([k, v]) => {
+            if (v && typeof v === "object") {
+              const nested = escapeHtml(JSON.stringify(v, null, 2)).replace(/\r?\n/g, "<br>");
+              return `<strong>${escapeHtml(k)}:</strong> ${nested}<br>`;
+            }
+            return `<strong>${escapeHtml(k)}:</strong> ${escapeHtml(String(v))}<br>`;
+          })
+          .join("");
+      }
+
+      return `<strong>value:</strong> ${escapeHtml(String(obj))}<br>`;
+    }
+
+    function formatTelemetryText(text) {
+      if (!text) return "";
+
+      // If the text contains a JSON substring (starting with { or [), attempt to parse and format it.
+      const jsonStart = Math.min(
+        ...[text.indexOf("{"), text.indexOf("[")].filter((i) => i >= 0).concat([Infinity])
+      );
+
+      try {
+        if (jsonStart !== Infinity) {
+          const prefix = text.slice(0, jsonStart);
+          const jsonPart = text.slice(jsonStart);
+          // Replace escaped newlines first so parse is more robust when server returned a stringified JSON.
+          const cleaned = jsonPart.replace(/\\r?\\n/g, "\\n");
+          const parsed = JSON.parse(cleaned);
+          const prefixHtml = escapeHtml(prefix).replace(/\\r?\\n|\r|\n/g, "<br>");
+          const jsonHtml = formatJsonToHtml(parsed);
+          return (prefixHtml ? prefixHtml + " " : "") + jsonHtml;
+        }
+      } catch (e) {
+        // fall through to plain formatting
+      }
+
+      // Plain text: replace escaped sequences like "\\n" or actual newlines with <br>
+      const replacedEscaped = text
+        .replace(/\\r?\\n/g, "<br>")
+        .replace(/\r?\n/g, "<br>");
+      return escapeHtml(replacedEscaped).replace(/&lt;br&gt;/g, "<br>");
+    }
+
     function addTelemetryLine(text, colorClass = "text-on-surface-variant") {
       const row = document.createElement("div");
       row.className = "terminal-line";
@@ -890,8 +956,11 @@
         second: "2-digit"
       });
       const message = document.createElement("span");
-      message.textContent = text;
       message.className = colorClass;
+
+      // Format the incoming text to replace escape sequences and present JSON as readable labels.
+      message.innerHTML = formatTelemetryText(text);
+
       row.appendChild(time);
       row.appendChild(message);
       telemetryConsole.appendChild(row);
