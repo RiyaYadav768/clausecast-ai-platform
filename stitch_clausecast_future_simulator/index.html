@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>ClauseCast AI - Single Page Simulator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            surface: "#0B0F19",
+            background: "#0B0F19",
+            "surface-dim": "#0c1324",
+            primary: "#8aebff",
+            "primary-container": "#22d3ee",
+            secondary: "#d2bbff",
+            "secondary-container": "#6001d1",
+            outline: "#859397",
+            "surface-container": "#191f31",
+            "surface-container-low": "#151b2d",
+            "surface-container-high": "#23293c",
+            "surface-container-lowest": "#070d1f",
+            "on-surface": "#dce1fb",
+            "on-surface-variant": "#bbc9cd",
+            "primary-fixed": "#a2eeff",
+            "on-background": "#dce1fb",
+            error: "#ffb4ab",
+            amber: "#fbbf24"
+          },
+          borderRadius: {
+            DEFAULT: "0.75rem",
+            xl: "1rem",
+            "2xl": "1.5rem"
+          },
+          spacing: {
+            gutter: "24px",
+            "margin-desktop": "64px",
+            "margin-mobile": "20px"
+          },
+          fontFamily: {
+            body: ["Inter", "sans-serif"],
+            heading: ["Geist", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"]
+          },
+          fontSize: {
+            "display-lg": ["64px", { lineHeight: "72px", fontWeight: "700" }],
+            "headline-md": ["32px", { lineHeight: "40px", fontWeight: "600" }],
+            "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0B0F19;
+      color: #dce1fb;
+      font-family: Inter, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body::selection {
+      background: rgba(34, 211, 238, 0.35);
+      color: #0b1120;
+    }
+    .glass-panel {
+      background: rgba(12, 19, 36, 0.72);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(47, 217, 244, 0.12);
+      box-shadow: inset 1px 1px 0 rgba(138, 235, 255, 0.05),
+        0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .glow-button {
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(138, 235, 255, 0.28);
+      box-shadow: inset 0 0 12px rgba(34, 211, 238, 0.22),
+        0 0 20px rgba(34, 211, 238, 0.1);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .glow-button:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 0 16px rgba(34, 211, 238, 0.38),
+        0 0 28px rgba(34, 211, 238, 0.28);
+      border-color: rgba(138, 235, 255, 0.6);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #8aebff 0%, #d2bbff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .bg-grid {
+      background-size: 40px 40px;
+      background-image: linear-gradient(
+          to right,
+          rgba(47, 217, 244, 0.05) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          to bottom,
+          rgba(47, 217, 244, 0.05) 1px,
+          transparent 1px
+        );
+    }
+    .pulse-border-violet {
+      animation: pulse-border 2s infinite alternate;
+    }
+    @keyframes pulse-border {
+      0% {
+        border-color: rgba(96, 1, 209, 0.2);
+        box-shadow: 0 0 10px rgba(96, 1, 209, 0.1);
+      }
+      100% {
+        border-color: rgba(96, 1, 209, 0.8);
+        box-shadow: 0 0 20px rgba(96, 1, 209, 0.4);
+      }
+    }
+    .pulse-dot-green {
+      animation: pulse-dot 1.5s infinite;
+    }
+    @keyframes pulse-dot {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      }
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+      }
+    }
+    #sidebar {
+      transition: width 0.3s ease;
+      min-width: 80px;
+    }
+    .sidebar-text {
+      transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+    }
+    .sidebar-collapsed {
+      width: 80px;
+    }
+    .sidebar-expanded {
+      width: 288px;
+    }
+    .sidebar-collapsed .sidebar-text {
+      opacity: 0;
+      transform: translateX(-10px);
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      display: none;
+    }
+    .sidebar-expanded .sidebar-text {
+      opacity: 1;
+      transform: translateX(0);
+      display: block;
+    }
+    .holographic-radial {
+      background: radial-gradient(
+        circle at center,
+        rgba(138, 235, 255, 0.14) 0%,
+        transparent 70%
+      );
+    }
+    .agent-card {
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .agent-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
+        0 0 20px rgba(99, 102, 241, 0.3);
+      background: rgba(46, 52, 71, 0.72);
+    }
+    .agent-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at center,
+        var(--agent-color, rgba(138, 235, 255, 0.2)) 0%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 0;
+    }
+    .agent-card:hover::before {
+      opacity: 1;
+    }
+    .agent-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .node-line {
+      position: absolute;
+      left: 24px;
+      top: 24px;
+      bottom: -24px;
+      width: 2px;
+      background: rgba(138, 235, 255, 0.1);
+      z-index: 0;
+    }
+    .node-dot {
+      position: relative;
+      z-index: 1;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #0c1324;
+    }
+    .recessed-groove {
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8),
+        0 1px 1px rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(0, 0, 0, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-sphere {
+      background: radial-gradient(
+        circle at 30% 30%,
+        rgba(255, 255, 255, 0.8),
+        rgba(138, 235, 255, 0.4) 50%,
+        transparent 80%
+      );
+      box-shadow: 0 10px 20px rgba(138, 235, 255, 0.4),
+        inset -5px -5px 15px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+    }
+    .floating-glass {
+      transform: translateZ(50px);
+      box-shadow: 0 30px 60px rgba(138, 235, 255, 0.2),
+        inset 0 0 20px rgba(138, 235, 255, 0.1);
+    }
+    .pulse-orb {
+      animation: pulse 4s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: 0.3;
+      }
+      100% {
+        transform: scale(1.1);
+        opacity: 0.6;
+      }
+    }
+    .light-pipe {
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, #8aebff, transparent);
+      box-shadow: 0 0 8px #8aebff;
+    }
+    .spin-dial {
+      animation: spin 10s linear infinite;
+    }
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+    .laser-pulse {
+      position: absolute;
+      width: 2px;
+      background: #8aebff;
+      box-shadow: 0 0 10px #8aebff, 0 0 20px #8aebff;
+      animation: laser-shoot 2s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes laser-shoot {
+      0% {
+        height: 0;
+        top: 40%;
+        opacity: 1;
+      }
+      50% {
+        height: 60px;
+        top: 40%;
+      }
+      100% {
+        height: 0;
+        top: calc(40% + 60px);
+        opacity: 0;
+      }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    .glow-line {
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+      background: linear-gradient(
+        180deg,
+        rgba(34, 211, 238, 1) 0%,
+        rgba(34, 211, 238, 0.2) 100%
+      );
+    }
+    .cta-glow-pulse {
+      animation: pulse-border 2s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hidden {
+      display: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .terminal-line {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      font-family: JetBrains Mono, monospace;
+      white-space: pre-wrap;
+    }
+    .terminal-line span:first-child {
+      color: rgba(156, 163, 175, 0.9);
+      min-width: 4.5rem;
+    }
+    .view-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .view-heading strong {
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-primary-fixed selection:text-surface">
+  <div class="fixed inset-0 bg-surface-dim bg-grid pointer-events-none"></div>
+  <div class="fixed top-[-16%] left-[-10%] w-[45%] h-[45%] rounded-full bg-secondary-container/10 blur-[120px] pointer-events-none"></div>
+  <div class="fixed bottom-[-16%] right-[-10%] w-[45%] h-[45%] rounded-full bg-primary-container/10 blur-[120px] pointer-events-none"></div>
+
+  <div class="flex min-h-screen">
+    <nav id="sidebar" class="sidebar-expanded bg-surface-container-low/80 backdrop-blur-xl border-r border-outline/20 shadow-2xl h-screen flex flex-col p-gutter z-50 shrink-0 relative">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-surface text-xl">psychology</span>
+        </div>
+        <div class="sidebar-text">
+          <h1 class="text-xl font-heading font-bold text-primary-fixed">ClauseCast AI</h1>
+          <p class="text-xs uppercase tracking-[0.2em] text-on-surface-variant">Future Simulation</p>
+        </div>
+      </div>
+
+      <button id="simulateNew" class="w-full flex items-center justify-center gap-2 glow-button rounded-2xl px-4 py-3 mb-8 text-primary font-semibold transition">
+        <span class="material-symbols-outlined text-lg">add</span>
+        <span class="sidebar-text">Simulate New</span>
+      </button>
+
+      <div class="flex flex-col gap-2 flex-1 overflow-y-auto overflow-x-hidden">
+        <a href="#" data-view="landing" class="view-tab flex items-center gap-4 p-3 rounded-2xl text-primary border border-primary/20 bg-primary/10 transition">
+          <span class="material-symbols-outlined">home</span>
+          <span class="sidebar-text font-medium">Landing</span>
+        </a>
+        <a href="#" data-view="dashboard" class="view-tab flex items-center gap-4 p-3 rounded-2xl text-on-surface-variant hover:text-primary hover:bg-surface-variant/40 transition">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span class="sidebar-text font-medium">Dashboard</span>
+        </a>
+        <a href="#" data-view="timeline" class="view-tab flex items-center gap-4 p-3 rounded-2xl text-on-surface-variant hover:text-primary hover:bg-surface-variant/40 transition">
+          <span class="material-symbols-outlined">timeline</span>
+          <span class="sidebar-text font-medium">Timeline Explorer</span>
+        </a>
+      </div>
+
+      <div class="mt-auto pt-4 border-t border-outline/20">
+        <a href="#" class="flex items-center gap-4 p-3 rounded-2xl text-on-surface-variant hover:text-primary hover:bg-surface-variant/40 transition">
+          <span class="material-symbols-outlined">settings</span>
+          <span class="sidebar-text font-medium">System Settings</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+      <header class="h-20 shrink-0 px-margin-desktop flex items-center justify-between glass-panel z-40 border-b border-outline/20">
+        <div class="flex items-center gap-4">
+          <button id="sidebarToggle" class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-2xl hover:bg-white/5">
+            <span class="material-symbols-outlined text-2xl">menu</span>
+          </button>
+          <div>
+            <div class="view-heading text-on-surface text-xl font-semibold">
+              <span id="viewTitle">Landing</span>
+            </div>
+            <div class="text-xs text-on-surface-variant">ClauseCast AI Single Page Simulator</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 bg-surface-container/60 px-3 py-1.5 rounded-full border border-outline/30">
+            <div class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot-green"></div>
+            <span class="text-[11px] uppercase tracking-[0.2em] text-on-surface-variant">API Connected</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-white/5">
+              <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-white/5">
+              <span class="material-symbols-outlined">account_circle</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto p-gutter lg:p-margin-desktop">
+        <section id="view-landing" data-view-pane class="space-y-24">
+          <div class="relative w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-20 pb-20 min-h-[800px] flex items-center">
+            <div class="absolute inset-0 z-[-1] bg-surface-dim bg-grid">
+              <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary/10 blur-[120px] pulse-orb"></div>
+              <div class="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-secondary/10 blur-[150px] pulse-orb" style="animation-delay: 2s;"></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter items-center w-full">
+              <div class="flex flex-col space-y-8 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel text-primary text-sm font-medium border border-primary/20 shadow-[0_0_15px_rgba(138,235,255,0.15)]">
+                  <span class="text-base">✨</span>
+                  <span>Introducing the World's First Contract Consequence Simulator</span>
+                </div>
+                <h1 class="text-display-lg text-on-surface tracking-tight leading-tight drop-shadow-lg">
+                  Before You Sign,<br />
+                  <span class="gradient-text font-bold drop-shadow-[0_0_20px_rgba(138,235,255,0.3)]">
+                    See What Happens Next.
+                  </span>
+                </h1>
+                <p class="text-body-lg text-on-surface-variant max-w-xl">
+                  Most AI tools tell you what's inside a contract. ClauseCast simulates the future—predicting downstream
+                  financial risks, legal lock-ins, and operational costs before they cost you.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center gap-4 pt-4">
+                  <button id="ctaToDashboard" class="glow-button rounded-2xl px-8 py-4 flex items-center justify-center gap-2 font-medium text-primary transition">
+                    <span>Simulate Your First Contract</span>
+                    <span class="material-symbols-outlined">file_upload</span>
+                  </button>
+                  <button class="w-full sm:w-auto px-6 py-4 rounded-2xl text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition">
+                    <span class="material-symbols-outlined">play_circle</span>
+                    Watch 2-Min Demo
+                  </button>
+                </div>
+                <div class="pt-8 border-t border-white/10">
+                  <p class="text-xs uppercase tracking-[0.25em] text-outline">
+                    Trusted by founders at fast-growing startups and compliance teams.
+                  </p>
+                </div>
+              </div>
+              <div class="relative w-full aspect-[4/5] sm:aspect-square lg:aspect-[4/5] flex items-center justify-center mt-12 lg:mt-0 perspective-1000">
+                <div class="absolute inset-0 glass-panel rounded-[2rem] overflow-hidden shadow-2xl transform lg:-rotate-y-6 lg:rotate-x-2 transition-transform duration-700 hover:rotate-0">
+                  <div class="px-6 py-4 border-b border-white/10 bg-primary/5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-2xl bg-surface flex items-center justify-center border border-white/10">
+                        <span class="material-symbols-outlined text-primary text-sm">description</span>
+                      </div>
+                      <span class="font-body text-on-surface">Upload Complete: SaaS_Agreement_v4.docx</span>
+                    </div>
+                    <span class="material-symbols-outlined text-green-400">check_circle</span>
+                  </div>
+                  <div class="p-6 relative">
+                    <div class="node-line"></div>
+                    <div class="relative flex items-start gap-6 mb-10 group">
+                      <div class="node-dot bg-outline mt-1.5 shadow-[0_0_10px_rgba(133,147,151,0.5)]"></div>
+                      <div class="flex-1 glass-panel rounded-2xl p-4 border border-white/5 group-hover:border-white/20 transition-colors">
+                        <div class="text-xs uppercase tracking-[0.2em] text-outline mb-1">Today</div>
+                        <div class="font-medium text-on-surface">Contract Signed</div>
+                      </div>
+                    </div>
+                    <div class="relative flex items-start gap-6 mb-10 group">
+                      <div class="node-dot bg-amber-400 mt-1.5 shadow-[0_0_15px_rgba(251,191,36,0.6)]"></div>
+                      <div class="flex-1 glass-panel rounded-2xl p-4 border border-amber-400/20 bg-amber-400/5 group-hover:border-amber-400/40 transition-colors">
+                        <div class="text-xs uppercase tracking-[0.2em] text-amber-400/80 mb-1">Year 1</div>
+                        <div class="font-medium text-amber-300 flex items-center gap-2">
+                          <span class="material-symbols-outlined text-sm">warning</span>
+                          12% Price Escalation Triggered
+                        </div>
+                      </div>
+                    </div>
+                    <div class="relative flex items-start gap-6 group">
+                      <div class="absolute left-[-24px] top-0 bottom-0 light-pipe rounded-full h-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                      <div class="node-dot bg-error mt-1.5 shadow-[0_0_20px_rgba(255,180,171,0.8)] pulse-orb"></div>
+                      <div class="flex-1 glass-panel rounded-2xl p-4 border border-error/40 bg-error/10 group-hover:border-error/60 transition-colors shadow-[inset_0_0_20px_rgba(255,180,171,0.1)]">
+                        <div class="text-xs uppercase tracking-[0.2em] text-error mb-1">Year 3</div>
+                        <div class="font-bold text-error flex items-start gap-2">
+                          <span class="material-symbols-outlined text-sm">dangerous</span>
+                          Vendor Lock-in Alert:
+                          <span class="text-xl">$180,000 Migration Cost</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="absolute -bottom-8 -right-4 lg:-right-12 glass-panel rounded-2xl p-5 border border-primary/30 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)] w-72 backdrop-blur-3xl transform hover:scale-105 transition-transform duration-300 z-10">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs uppercase tracking-[0.2em] text-primary">Vendor Lock-In Probability</span>
+                    <span class="material-symbols-outlined text-primary text-sm">analytics</span>
+                  </div>
+                  <div class="flex items-end gap-3 mb-2">
+                    <span class="text-3xl font-semibold text-on-surface">82%</span>
+                    <span class="text-xs text-error">High Risk</span>
+                  </div>
+                  <div class="w-full h-2 bg-surface rounded-full overflow-hidden border border-white/5">
+                    <div class="h-full bg-gradient-to-r from-amber-400 to-error w-[82%] relative shadow-[0_0_10px_rgba(255,180,171,0.5)]">
+                      <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-24 border-t border-white/5">
+            <div class="text-center mb-16">
+              <h2 class="text-headline-md text-on-surface tracking-tight">
+                Traditional CLMs only look backward. <br />
+                <span class="gradient-text font-bold">You need to look forward.</span>
+              </h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+              <div class="bg-surface-container rounded-3xl p-8 border border-white/5 flex flex-col items-center justify-center text-center opacity-80 shadow-inner">
+                <div class="text-xs uppercase tracking-[0.2em] text-outline mb-6">The Old Way</div>
+                <div class="bg-surface rounded-3xl p-6 w-full max-w-sm border border-white/10 shadow-lg text-left">
+                  <p class="font-mono text-sm text-on-surface-variant leading-relaxed">
+                    ...shall be liable for standard termination fees subject to
+                    <span class="bg-amber-400/20 text-amber-200 px-1 rounded">Section 4.2(b)</span>...
+                  </p>
+                  <div class="mt-4 pt-4 border-t border-white/10 flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="text-sm text-on-surface">Risk Score: Medium (Standard Liability Clause)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-panel rounded-3xl p-8 border border-primary/20 flex flex-col items-center justify-center text-center relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 opacity-50"></div>
+                <div class="relative z-10">
+                  <div class="text-xs uppercase tracking-[0.2em] text-primary mb-6">The ClauseCast Way</div>
+                  <div class="glass-panel rounded-3xl p-6 border border-white/10 text-left mb-6">
+                    <p class="font-mono text-sm text-on-surface mb-2 leading-relaxed">
+                      ...shall be liable for standard termination fees subject to
+                      <span class="bg-primary/20 text-primary px-1 rounded shadow-[0_0_8px_rgba(138,235,255,0.4)]">Section 4.2(b)</span>...
+                    </p>
+                  </div>
+                  <div class="laser-pulse left-[20%]"></div>
+                  <div class="holographic-radial glass-panel rounded-2xl p-4 border border-error/40 bg-error/10 text-left relative z-10 shadow-[0_0_30px_rgba(255,180,171,0.25)]">
+                    <div class="font-bold text-error flex flex-col gap-3">
+                      <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">warning</span>
+                        Year 2: Litigation Risk (78%)
+                      </span>
+                      <span class="text-lg flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">trending_up</span>
+                        Estimated Exposure: $145,000
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-24 border-t border-white/5 overflow-hidden">
+            <div class="absolute inset-0 opacity-30 pointer-events-none">
+              <div class="absolute left-[10%] w-2 h-32 bg-primary rounded-full opacity-60 animate-[flowDown_3s_linear_infinite]"></div>
+            </div>
+            <div class="text-center mb-16">
+              <h2 class="text-headline-md text-on-surface mb-4">An Army of Specialized Agents Analyzing Every Angle.</h2>
+              <p class="text-body-lg text-on-surface-variant max-w-3xl mx-auto">ClauseCast orchestrates 8 autonomous AI agents concurrently to stress-test your contract from legal, financial, and operational standpoints.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(99,102,241,0.4)">
+                <span class="material-symbols-outlined text-indigo-400 mb-4 text-3xl">document_scanner</span>
+                <h3 class="font-medium text-on-surface mb-2">Parsing</h3>
+                <p class="text-sm text-on-surface-variant">Deconstructs documents into semantic legal blocks.</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(210,187,255,0.4)">
+                <span class="material-symbols-outlined text-secondary mb-4 text-3xl">category</span>
+                <h3 class="font-medium text-on-surface mb-2">Clause Classification</h3>
+                <p class="text-sm text-on-surface-variant">Identifies and categorizes standard and non-standard terms.</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(255,180,171,0.4)">
+                <span class="material-symbols-outlined text-error mb-4 text-3xl">gavel</span>
+                <h3 class="font-medium text-on-surface mb-2">Legal Risk</h3>
+                <p class="text-sm text-on-surface-variant">Flags deviations from market standards and liabilities.</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(138,235,255,0.4)">
+                <span class="material-symbols-outlined text-primary mb-4 text-3xl">payments</span>
+                <h3 class="font-medium text-on-surface mb-2">Financial Impact</h3>
+                <p class="text-sm text-on-surface-variant">Calculates hidden costs, fees, and exposure.</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(52,211,153,0.4)">
+                <span class="material-symbols-outlined text-emerald-400 mb-4 text-3xl">verified_user</span>
+                <h3 class="font-medium text-on-surface mb-2">Compliance</h3>
+                <p class="text-sm text-on-surface-variant">Checks against regulatory frameworks (GDPR, SOC2).</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(96,165,250,0.4)">
+                <span class="material-symbols-outlined text-blue-400 mb-4 text-3xl">handshake</span>
+                <h3 class="font-medium text-on-surface mb-2">Negotiation</h3>
+                <p class="text-sm text-on-surface-variant">Drafts counter-proposals and redlines automatically.</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(192,132,252,0.4)">
+                <span class="material-symbols-outlined text-purple-400 mb-4 text-3xl">timeline</span>
+                <h3 class="font-medium text-on-surface mb-2">Future Simulation</h3>
+                <p class="text-sm text-on-surface-variant">Models multi-year downstream scenarios.</p>
+              </div>
+              <div class="agent-card rounded-3xl p-6" style="--agent-color: rgba(244,114,182,0.4)">
+                <span class="material-symbols-outlined text-pink-400 mb-4 text-3xl">lightbulb</span>
+                <h3 class="font-medium text-on-surface mb-2">Recommendation</h3>
+                <p class="text-sm text-on-surface-variant">Synthesizes findings into actionable executive summaries.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-dashboard" data-view-pane class="hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter h-full">
+            <div class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
+              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary-container to-transparent opacity-50"></div>
+              <div class="p-6 border-b border-outline/20 bg-primary/5 flex items-center justify-between">
+                <h3 class="text-xs uppercase tracking-[0.2em] text-secondary-fixed">Ingestion Matrix</h3>
+                <span class="material-symbols-outlined text-secondary-fixed text-sm">upload_file</span>
+              </div>
+              <div class="flex-1 p-8 flex items-center justify-center">
+                <label for="contractUpload" class="w-full h-full border-2 border-dashed pulse-border-violet rounded-3xl bg-surface-container-lowest/60 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all duration-300 hover:bg-secondary-container/10">
+                  <div class="w-16 h-16 rounded-full bg-secondary-container/20 flex items-center justify-center mb-4">
+                    <span class="material-symbols-outlined text-3xl text-secondary-fixed">cloud_upload</span>
+                  </div>
+                  <h4 class="text-xl font-semibold text-on-surface mb-2">Awaiting Contract Ingestion...</h4>
+                  <p class="text-sm text-on-surface-variant">Drop PDF or DOCX here, or click to choose a file.</p>
+                  <p class="mt-3 text-[11px] uppercase tracking-[0.25em] text-on-surface-variant">Supported: .pdf, .docx</p>
+                </label>
+                <input id="contractUpload" type="file" accept=".pdf,.docx" class="sr-only" />
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
+              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-container to-transparent opacity-50"></div>
+              <div class="p-6 border-b border-outline/20 bg-primary/5 flex items-center justify-between">
+                <h3 class="text-xs uppercase tracking-[0.2em] text-primary-fixed">Neural Telemetry</h3>
+                <span class="material-symbols-outlined text-primary-fixed text-sm">terminal</span>
+              </div>
+              <div id="telemetryConsole" class="flex-1 p-6 bg-[#050914] text-sm overflow-y-auto space-y-3">
+                <div class="terminal-line">
+                  <span>14:02:41</span>
+                  <span class="text-green-400/80">[SYSTEM] Initialization sequence complete.</span>
+                </div>
+                <div class="terminal-line">
+                  <span>14:02:45</span>
+                  <span class="text-on-surface-variant">[SCAN] Reading target nodes...</span>
+                </div>
+                <div class="terminal-line">
+                  <span>14:02:48</span>
+                  <span class="text-amber-400/80">[MODEL] Running multi-agent validation...</span>
+                </div>
+                <div class="terminal-line">
+                  <span>14:02:51</span>
+                  <span class="text-amber-400/80">[EXEC] Quantifying risk vectors...</span>
+                </div>
+                <div class="terminal-line">
+                  <span class="text-primary-fixed">_</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
+              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500/50 to-transparent opacity-50"></div>
+              <div class="p-6 border-b border-outline/20 bg-primary/5 flex items-center justify-between">
+                <h3 class="text-xs uppercase tracking-[0.2em] text-amber-400">Risk Matrix</h3>
+                <span class="material-symbols-outlined text-amber-400 text-sm">warning</span>
+              </div>
+              <div class="flex-1 p-6 flex flex-col gap-6 holographic-radial">
+                <div class="flex-1 flex flex-col items-center justify-center relative">
+                  <div class="w-48 h-48 rounded-full border-4 border-surface-container border-t-amber-500 border-r-amber-500 rotate-45 shadow-[0_0_30px_rgba(245,158,11,0.2)] flex items-center justify-center before:content-[''] before:absolute before:inset-2 before:rounded-full before:border-2 before:border-dashed before:border-outline/30">
+                    <div class="rotate-[-45deg] text-center">
+                      <div class="text-5xl font-bold text-amber-400 tracking-tighter drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">82%</div>
+                      <div class="text-xs uppercase tracking-[0.2em] text-amber-400/70 mt-1">Risk Score</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mt-auto">
+                  <div class="bg-surface-container/70 border border-amber-500/20 rounded-3xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-1 h-8 bg-amber-500/50 rounded-full"></div>
+                      <div>
+                        <div class="text-xs uppercase tracking-[0.2em] text-on-surface-variant">Vendor Lock-in</div>
+                        <div class="font-semibold text-amber-400">82%</div>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-amber-500/50">lock</span>
+                  </div>
+                  <div class="bg-surface-container/70 border border-primary/20 rounded-3xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-1 h-8 bg-primary/50 rounded-full"></div>
+                      <div>
+                        <div class="text-xs uppercase tracking-[0.2em] text-on-surface-variant">Est. 3-Year Exposure</div>
+                        <div class="font-semibold text-primary-fixed">$180,000</div>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-primary/50">payments</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-timeline" data-view-pane class="hidden">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 min-h-full">
+            <div class="xl:col-span-8 relative flex flex-col pt-8 pb-16">
+              <div class="absolute left-8 top-16 bottom-16 w-0.5 glow-line"></div>
+
+              <div class="relative flex gap-8 mb-16 animate-fade-in-up" style="animation-delay: 0.1s;">
+                <div class="absolute left-8 w-4 h-4 -translate-x-1/2 rounded-full bg-emerald-400 border-2 border-[#0B0F19] shadow-[0_0_20px_rgba(52,211,153,0.9)] z-10 mt-1"></div>
+                <div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+                  <span class="text-xs uppercase tracking-[0.2em] text-white">M0</span>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)]">
+                  <h3 class="text-xl text-white mb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm text-emerald-400">check_circle</span> Contract Signed
+                  </h3>
+                  <p class="text-sm text-[#E2E8F0]">Base term activated. Clean telemetry baseline.</p>
+                </div>
+              </div>
+
+              <div class="relative flex gap-8 mb-16 animate-fade-in-up" style="animation-delay: 0.2s;">
+                <div class="absolute left-8 w-4 h-4 -translate-x-1/2 rounded-full bg-amber-400 border-2 border-[#0B0F19] shadow-[0_0_20px_rgba(251,191,36,0.9)] z-10 mt-1"></div>
+                <div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+                  <span class="text-xs uppercase tracking-[0.2em] text-white">Y1</span>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)]">
+                  <h3 class="text-xl text-white mb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm text-amber-400">trending_up</span> 12% Price Escalation
+                  </h3>
+                  <p class="text-sm text-[#E2E8F0]">Compounding rate adjustment auto-applied to base subscription fees.</p>
+                </div>
+              </div>
+
+              <div class="relative flex gap-8 mb-16 animate-fade-in-up" style="animation-delay: 0.3s;">
+                <div class="absolute left-8 w-4 h-4 -translate-x-1/2 rounded-full bg-amber-400 border-2 border-[#0B0F19] shadow-[0_0_20px_rgba(251,191,36,0.9)] z-10 mt-1"></div>
+                <div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+                  <span class="text-xs uppercase tracking-[0.2em] text-white">Y2</span>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)]">
+                  <h3 class="text-xl text-white mb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm text-amber-400">warning</span> 90-Day Renewal Deadline
+                  </h3>
+                  <p class="text-sm text-[#E2E8F0]">Strict non-renewal notification window. Missing this triggers auto-lock.</p>
+                </div>
+              </div>
+
+              <div class="relative flex gap-8 mb-16 animate-fade-in-up" style="animation-delay: 0.4s;">
+                <div class="absolute left-8 w-5 h-5 -translate-x-1/2 rounded-full bg-red-500 border-2 border-[#0B0F19] shadow-[0_0_25px_rgba(239,68,68,1)] z-10 mt-1 animate-pulse"></div>
+                <div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+                  <span class="text-xs uppercase tracking-[0.2em] text-red-400">Y3</span>
+                </div>
+                <div class="glass-panel rounded-3xl p-6 border border-red-500/40 transition-all duration-300 hover:border-red-500/80 hover:shadow-[0_0_30px_rgba(239,68,68,0.3)] relative overflow-hidden">
+                  <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-bl-full pointer-events-none"></div>
+                  <h3 class="text-xl text-white mb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm text-red-500">lock</span> Migration Friction Point
+                  </h3>
+                  <p class="text-sm text-[#E2E8F0]">Vendor lock-in threshold active. Data egress & technical extraction fees set to hit $180,000.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="xl:col-span-4 relative animate-fade-in" style="animation-delay: 0.5s;">
+              <div class="sticky top-8 glass-panel rounded-3xl p-8 flex flex-col gap-6">
+                <div class="border-b border-outline/30 pb-4">
+                  <h2 class="text-[10px] uppercase tracking-[0.3em] text-cyan-400 mb-1">Impact Analysis</h2>
+                  <h3 class="text-headline-md text-white">Cumulative Summary</h3>
+                </div>
+                <div class="flex flex-col gap-6">
+                  <div class="bg-surface/70 rounded-3xl p-5 border border-red-500/20 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.8)]"></div>
+                    <div class="text-xs uppercase tracking-[0.2em] text-white mb-2">Total Locked Capital</div>
+                    <div class="text-3xl font-semibold text-red-400">$180,000</div>
+                  </div>
+                  <div class="bg-surface/70 rounded-3xl p-5 border border-amber-400/20 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.8)]"></div>
+                    <div class="text-xs uppercase tracking-[0.2em] text-white mb-2">Compounded Rate Hike</div>
+                    <div class="text-3xl font-semibold text-amber-300">12% <span class="text-sm text-on-surface-variant">/yr</span></div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-6 border-t border-outline/30">
+                  <button class="w-full py-3 rounded-3xl bg-cyan-400/10 text-cyan-400 border border-cyan-400/40 hover:bg-cyan-400/20 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] transition">
+                    Generate Mitigation Plan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll("[data-view]");
+    const panes = document.querySelectorAll("[data-view-pane]");
+    const viewTitle = document.getElementById("viewTitle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const simulateNew = document.getElementById("simulateNew");
+    const ctaToDashboard = document.getElementById("ctaToDashboard");
+    const contractUpload = document.getElementById("contractUpload");
+    const telemetryConsole = document.getElementById("telemetryConsole");
+
+    function setActiveView(viewId) {
+      panes.forEach((pane) => {
+        pane.classList.toggle("hidden", pane.id !== `view-${viewId}`);
+      });
+
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.view === viewId;
+        tab.classList.toggle("text-primary", isActive);
+        tab.classList.toggle("bg-primary/10", isActive);
+        tab.classList.toggle("border", isActive);
+        tab.classList.toggle("border-primary/30", isActive);
+        tab.classList.toggle("text-on-surface-variant", !isActive);
+        tab.classList.toggle("hover:bg-surface-variant/40", !isActive);
+      });
+
+      viewTitle.textContent =
+        viewId === "landing"
+          ? "Landing"
+          : viewId === "dashboard"
+          ? "Dashboard"
+          : "Timeline Explorer";
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", (event) => {
+        event.preventDefault();
+        setActiveView(tab.dataset.view);
+      });
+    });
+
+    sidebarToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("sidebar-expanded");
+      sidebar.classList.toggle("sidebar-collapsed");
+    });
+
+    function addTelemetryLine(text, colorClass = "text-on-surface-variant") {
+      const row = document.createElement("div");
+      row.className = "terminal-line";
+      const time = document.createElement("span");
+      time.textContent = new Date().toLocaleTimeString("en-US", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      const message = document.createElement("span");
+      message.textContent = text;
+      message.className = colorClass;
+      row.appendChild(time);
+      row.appendChild(message);
+      telemetryConsole.appendChild(row);
+      telemetryConsole.scrollTop = telemetryConsole.scrollHeight;
+    }
+
+    async function uploadContract(file) {
+      if (!file) return;
+      addTelemetryLine(`[UPLOAD] Queued contract: ${file.name}`, "text-primary-fixed");
+      const formData = new FormData();
+      formData.append("file", file);
+
+      addTelemetryLine(
+        `[POST] Sending to http://127.0.0.1:8000/simulate`,
+        "text-on-surface-variant"
+      );
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/simulate", {
+          method: "POST",
+          body: formData
+        });
+
+        const text = await response.text();
+        const payload = text || "[no body]";
+        if (!response.ok) {
+          throw new Error(`${response.status} ${response.statusText}: ${payload}`);
+        }
+
+        addTelemetryLine(
+          `[SIMULATE] Response received: ${payload}`,
+          "text-emerald-300"
+        );
+      } catch (error) {
+        addTelemetryLine(`[ERROR] ${error.message}`, "text-error");
+      }
+    }
+
+    contractUpload.addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      uploadContract(file);
+    });
+
+    simulateNew.addEventListener("click", () => {
+      setActiveView("dashboard");
+      contractUpload.click();
+    });
+
+    ctaToDashboard.addEventListener("click", () => {
+      setActiveView("dashboard");
+      contractUpload.click();
+    });
+
+    setActiveView("landing");
+  </script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClauseCast Simulator Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#3c494c",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-container": "#c9aeff",
+                        "secondary-fixed": "#eaddff",
+                        "on-primary-container": "#005763",
+                        "inverse-primary": "#006877",
+                        "on-surface-variant": "#bbc9cd",
+                        "primary": "#8aebff",
+                        "on-tertiary-fixed-variant": "#003ea8",
+                        "surface": "#0c1324",
+                        "on-tertiary": "#002a78",
+                        "surface-dim": "#0c1324",
+                        "on-secondary-fixed": "#25005a",
+                        "surface-bright": "#33394c",
+                        "surface-tint": "#2fd9f4",
+                        "on-primary-fixed": "#001f25",
+                        "surface-container-lowest": "#070d1f",
+                        "inverse-surface": "#dce1fb",
+                        "on-secondary": "#3f008e",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "inverse-on-surface": "#2a3043",
+                        "secondary-container": "#6001d1",
+                        "surface-container-low": "#151b2d",
+                        "outline": "#859397",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#2e3447",
+                        "primary-fixed": "#a2eeff",
+                        "on-surface": "#dce1fb",
+                        "tertiary": "#d3dcff",
+                        "tertiary-fixed-dim": "#b4c5ff",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "tertiary-container": "#acbfff",
+                        "primary-container": "#22d3ee",
+                        "on-tertiary-container": "#0045b9",
+                        "background": "#0c1324",
+                        "tertiary-fixed": "#dbe1ff",
+                        "on-tertiary-fixed": "#00174b",
+                        "secondary": "#d2bbff",
+                        "on-primary-fixed-variant": "#004e5a",
+                        "on-error": "#690005",
+                        "error-container": "#93000a",
+                        "surface-container": "#191f31",
+                        "primary-fixed-dim": "#2fd9f4",
+                        "on-primary": "#00363e",
+                        "surface-variant": "#2e3447",
+                        "surface-container-high": "#23293c",
+                        "on-background": "#dce1fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-gap": "16px",
+                        "container-max": "1440px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "unit": "8px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Geist"],
+                        "body-md": ["Inter"],
+                        "display-lg-mobile": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "label-caps": ["JetBrains Mono"],
+                        "code-sm": ["JetBrains Mono"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "display-lg-mobile": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "display-lg": ["64px", { "lineHeight": "72px", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500" }],
+                        "code-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0B0F19; /* Cyber aesthetic */
+            background-image: 
+                linear-gradient(rgba(47, 217, 244, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(47, 217, 244, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        .glass-panel {
+            background: rgba(12, 19, 36, 0.6);
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            border: 1px solid rgba(47, 217, 244, 0.1);
+            box-shadow: inset 1px 1px 0px 0px rgba(47, 217, 244, 0.1);
+        }
+
+        .pulse-border-violet {
+            animation: pulse-border 2s infinite alternate;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(96, 1, 209, 0.2); box-shadow: 0 0 10px rgba(96, 1, 209, 0.1); }
+            100% { border-color: rgba(96, 1, 209, 0.8); box-shadow: 0 0 20px rgba(96, 1, 209, 0.4); }
+        }
+
+        .pulse-dot-green {
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* Side Nav Transitions */
+        #sidebar { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar-text { transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out; }
+        .sidebar-collapsed { width: 80px; }
+        .sidebar-expanded { width: 288px; }
+        .sidebar-collapsed .sidebar-text { opacity: 0; transform: translateX(-10px); pointer-events: none; width: 0; height: 0; overflow: hidden; display: none; }
+        .sidebar-expanded .sidebar-text { opacity: 1; transform: translateX(0); display: block; }
+        
+        .holographic-radial {
+            background: radial-gradient(circle at center, rgba(138, 235, 255, 0.15) 0%, transparent 70%);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        .glow-line {
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+            background: linear-gradient(180deg, rgba(34,211,238,1) 0%, rgba(34,211,238,0.2) 100%);
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body-md min-h-screen flex overflow-hidden selection:bg-primary-fixed-dim selection:text-surface">
+<!-- Ambient Glow Effects -->
+<div class="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-secondary-container/10 blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-primary-container/10 blur-[120px] pointer-events-none z-0"></div>
+<!-- SideNavBar -->
+<nav class="sidebar-expanded bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-xl border-r border-outline-variant/30 shadow-2xl h-screen flex flex-col p-gutter z-50 shrink-0 relative" id="sidebar">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-surface font-bold text-xl">psychology</span>
+</div>
+<div class="sidebar-text flex-col">
+<h1 class="font-headline-md text-headline-md text-primary-fixed-dim tracking-tighter whitespace-nowrap text-xl">ClauseCast AI</h1>
+<span class="font-label-caps text-label-caps text-on-surface-variant whitespace-nowrap text-[10px]">Legal Intelligence</span>
+</div>
+</div>
+<button class="w-full flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-lg p-3 mb-8 transition-all duration-300 group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">add</span>
+<span class="sidebar-text font-label-caps text-label-caps font-bold">Simulate New</span>
+</button>
+<div class="flex flex-col gap-2 flex-1 overflow-y-auto overflow-x-hidden w-full">
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/40 hover:text-primary transition-all duration-300 w-full group" href="#">
+<span class="material-symbols-outlined shrink-0 group-hover:scale-105 transition-transform ease-out">dashboard</span>
+<span class="sidebar-text font-body-md text-body-md whitespace-nowrap">Dashboard</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/40 hover:text-primary transition-all duration-300 w-full group" href="#">
+<span class="material-symbols-outlined shrink-0 group-hover:scale-105 transition-transform ease-out">analytics</span>
+<span class="sidebar-text font-body-md text-body-md whitespace-nowrap">Investigation Workspace</span>
+</a>
+<!-- Active Tab -->
+<a class="flex items-center gap-4 p-3 rounded-lg text-primary-fixed bg-secondary-container/20 border-l-2 border-primary-fixed-dim hover:bg-surface-variant/40 hover:text-primary transition-all duration-300 w-full" href="#">
+<span class="material-symbols-outlined shrink-0" style="font-variation-settings: 'FILL' 1;">timeline</span>
+<span class="sidebar-text font-body-md text-body-md whitespace-nowrap">Timeline Explorer</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/40 hover:text-primary transition-all duration-300 w-full group" href="#">
+<span class="material-symbols-outlined shrink-0 group-hover:scale-105 transition-transform ease-out">account_balance</span>
+<span class="sidebar-text font-body-md text-body-md whitespace-nowrap">Precedent Library</span>
+</a>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant/20 w-full">
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/40 hover:text-primary transition-all duration-300 w-full group" href="#">
+<span class="material-symbols-outlined shrink-0 group-hover:scale-105 transition-transform ease-out">settings</span>
+<span class="sidebar-text font-body-md text-body-md whitespace-nowrap">System Settings</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
+<!-- Header -->
+<header class="h-20 shrink-0 px-margin-desktop flex items-center justify-between glass-panel z-40 border-b border-outline-variant/20 bg-surface-container-low/80 backdrop-blur-xl">
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-lg hover:bg-white/5" id="sidebarToggle">
+<span class="material-symbols-outlined text-2xl">menu</span>
+</button>
+<h2 class="font-headline-md text-headline-md text-primary font-bold tracking-tight flex items-center gap-3">
+    Projected Risk Journey <span class="text-cyan-400 text-2xl font-light">// 3-Year Simulation</span>
+</h2>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 bg-surface-container/50 px-3 py-1.5 rounded-full border border-outline-variant/30">
+<div class="w-2 h-2 rounded-full bg-green-500 pulse-dot-green"></div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">API Connected</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-white/5">
+<span class="material-symbols-outlined">share</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-white/5">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Single Column Content with Sidebar Widget -->
+<div class="flex-1 overflow-y-auto p-gutter lg:p-margin-desktop relative">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8 min-h-full">
+<!-- Central Timeline Section -->
+<div class="xl:col-span-8 relative flex flex-col pt-8 pb-16">
+<!-- Vertical Line -->
+<div class="absolute left-8 top-16 bottom-16 w-0.5 glow-line"></div>
+<!-- Node 1: Month 0 -->
+<div class="relative flex gap-8 mb-16 opacity-0 animate-fade-in-up" style="animation-delay: 0.1s;">
+<div class="absolute left-8 w-4 h-4 -translate-x-1/2 rounded-full bg-emerald-400 border-2 border-[#0B0F19] shadow-[0_0_20px_rgba(52,211,153,0.9)] z-10 mt-1"></div>
+<div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+<span class="font-label-caps text-label-caps text-white">M0</span>
+</div>
+<div class="flex-1 glass-panel rounded-xl p-6 transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] group">
+<h3 class="font-body-lg text-body-lg text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-emerald-400">check_circle</span> Contract Signed
+                        </h3>
+<p class="font-body-md text-body-md text-[#E2E8F0] group-hover:text-white transition-colors">Base term activated. Clean telemetry baseline.</p>
+</div>
+</div>
+<!-- Node 2: Year 1 -->
+<div class="relative flex gap-8 mb-16 opacity-0 animate-fade-in-up" style="animation-delay: 0.2s;">
+<div class="absolute left-8 w-4 h-4 -translate-x-1/2 rounded-full bg-amber-400 border-2 border-[#0B0F19] shadow-[0_0_20px_rgba(251,191,36,0.9)] z-10 mt-1"></div>
+<div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+<span class="font-label-caps text-label-caps text-white">Y1</span>
+</div>
+<div class="flex-1 glass-panel rounded-xl p-6 transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] group">
+<h3 class="font-body-lg text-body-lg text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-amber-400">trending_up</span> 12% Price Escalation
+                        </h3>
+<p class="font-body-md text-body-md text-[#E2E8F0] group-hover:text-white transition-colors">Compounding rate adjustment auto-applied to base subscription fees.</p>
+</div>
+</div>
+<!-- Node 3: Year 2 -->
+<div class="relative flex gap-8 mb-16 opacity-0 animate-fade-in-up" style="animation-delay: 0.3s;">
+<div class="absolute left-8 w-4 h-4 -translate-x-1/2 rounded-full bg-amber-400 border-2 border-[#0B0F19] shadow-[0_0_20px_rgba(251,191,36,0.9)] z-10 mt-1"></div>
+<div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+<span class="font-label-caps text-label-caps text-white">Y2</span>
+</div>
+<div class="flex-1 glass-panel rounded-xl p-6 transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] group">
+<h3 class="font-body-lg text-body-lg text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-amber-400">warning</span> 90-Day Renewal Deadline
+                        </h3>
+<p class="font-body-md text-body-md text-[#E2E8F0] group-hover:text-white transition-colors">Strict non-renewal notification window. Missing this triggers auto-lock.</p>
+</div>
+</div>
+<!-- Node 4: Year 3 -->
+<div class="relative flex gap-8 mb-16 opacity-0 animate-fade-in-up" style="animation-delay: 0.4s;">
+<div class="absolute left-8 w-5 h-5 -translate-x-1/2 rounded-full bg-red-500 border-2 border-[#0B0F19] shadow-[0_0_25px_rgba(239,68,68,1)] z-10 mt-1 animate-pulse"></div>
+<div class="w-16 flex flex-col items-end pr-4 mt-0.5">
+<span class="font-label-caps text-label-caps text-red-400">Y3</span>
+</div>
+<div class="flex-1 glass-panel rounded-xl p-6 border-red-500/40 transition-all duration-300 hover:border-red-500/80 hover:shadow-[0_0_30px_rgba(239,68,68,0.3)] group relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-bl-full pointer-events-none"></div>
+<h3 class="font-body-lg text-body-lg text-white mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-red-500" style="font-variation-settings: 'FILL' 1;">lock</span> Migration Friction Point
+                        </h3>
+<p class="font-body-md text-body-md text-[#E2E8F0] group-hover:text-white transition-colors">Vendor lock-in threshold active. Data egress &amp; technical extraction fees set to hit $180,000.</p>
+</div>
+</div>
+</div>
+<!-- Summary Widget Area (Right Docked) -->
+<div class="xl:col-span-4 relative opacity-0 animate-fade-in" style="animation-delay: 0.5s;">
+<div class="sticky top-8 glass-panel rounded-xl p-8 flex flex-col gap-6">
+<div class="border-b border-outline-variant/30 pb-4">
+<h2 class="font-label-caps text-label-caps uppercase tracking-widest mb-1 text-cyan-400">Impact Analysis</h2>
+<h3 class="font-headline-md text-headline-md text-white">Cumulative Summary</h3>
+</div>
+<div class="flex flex-col gap-6">
+<div class="bg-[#0c1324]/50 rounded-lg p-5 border border-red-500/20 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.8)]"></div>
+<span class="font-label-caps text-label-caps text-white block mb-2">Total Locked Capital</span>
+<span class="font-display-lg text-headline-md text-red-400 flex items-baseline gap-1">$180,000</span>
+</div>
+<div class="bg-[#0c1324]/50 rounded-lg p-5 border border-amber-400/20 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.8)]"></div>
+<span class="font-label-caps text-label-caps text-white block mb-2">Compounded Rate Hike</span>
+<span class="font-display-lg text-headline-md text-amber-300 flex items-baseline gap-1">12%<span class="font-body-md text-body-md text-[#E2E8F0]">/yr</span></span>
+</div>
+</div>
+<div class="mt-4 pt-6 border-t border-outline-variant/30">
+<button class="w-full py-3 px-4 rounded-lg bg-cyan-400/10 text-cyan-400 border border-cyan-400/40 hover:bg-cyan-400/20 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] transition-all font-label-caps text-label-caps uppercase tracking-widest flex items-center justify-center gap-2 group">
+                            Generate Mitigation Plan
+                            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Sidebar Toggle Logic
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('sidebar-expanded')) {
+                sidebar.classList.remove('sidebar-expanded');
+                sidebar.classList.add('sidebar-collapsed');
+            } else {
+                sidebar.classList.remove('sidebar-collapsed');
+                sidebar.classList.add('sidebar-expanded');
+            }
+        });
+    </script>
+</body></html>
