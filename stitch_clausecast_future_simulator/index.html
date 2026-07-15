@@ -371,6 +371,24 @@
     .view-heading strong {
       font-weight: 700;
     }
+    .dashboard-shell {
+      min-height: calc(100vh - 8rem);
+    }
+    .analytics-panel {
+      min-height: calc(100vh - 8rem);
+      background: linear-gradient(145deg, rgba(6, 10, 24, 0.98) 0%, rgba(13, 20, 38, 0.94) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .analytics-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(138, 235, 255, 0.12), transparent 45%);
+      pointer-events: none;
+    }
+    .status-stack {
+      min-height: calc(100vh - 8rem);
+    }
   </style>
 </head>
 <body class="min-h-screen selection:bg-primary-fixed selection:text-surface">
@@ -447,7 +465,7 @@
         </div>
       </header>
 
-      <div class="flex-1 overflow-y-auto p-gutter lg:p-margin-desktop">
+      <div class="flex-1 overflow-y-auto px-3 py-3 sm:px-5 sm:py-5 lg:px-8 lg:py-6 xl:px-10 xl:py-8">
         <section id="view-landing" data-view-pane class="space-y-24">
           <div class="relative w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-20 pb-20 min-h-[800px] flex items-center">
             <div class="absolute inset-0 z-[-1] bg-surface-dim bg-grid">
@@ -652,90 +670,80 @@
         </section>
 
         <section id="view-dashboard" data-view-pane class="hidden">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter h-full">
-            <div class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
-              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary-container to-transparent opacity-50"></div>
-              <div class="p-6 border-b border-outline/20 bg-primary/5 flex items-center justify-between">
-                <h3 class="text-xs uppercase tracking-[0.2em] text-secondary-fixed">Ingestion Matrix</h3>
-                <span class="material-symbols-outlined text-secondary-fixed text-sm">upload_file</span>
+          <div class="w-full min-h-screen flex flex-col gap-6 p-6 overflow-y-auto bg-surface">
+            <div class="glass-panel rounded-[1.75rem] overflow-hidden border border-white/10">
+              <div class="p-5 border-b border-white/10 bg-primary/5 flex items-center justify-between">
+                <h3 class="text-[11px] uppercase tracking-[0.3em] text-primary-fixed">Ingestion Matrix</h3>
+                <span class="material-symbols-outlined text-primary-fixed text-sm">upload_file</span>
               </div>
-              <div class="flex-1 p-8 flex items-center justify-center">
-                <label for="contractUpload" class="w-full h-full border-2 border-dashed pulse-border-violet rounded-3xl bg-surface-container-lowest/60 flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all duration-300 hover:bg-secondary-container/10">
-                  <div class="w-16 h-16 rounded-full bg-secondary-container/20 flex items-center justify-center mb-4">
-                    <span class="material-symbols-outlined text-3xl text-secondary-fixed">cloud_upload</span>
+              <div class="p-4">
+                <label for="contractUpload" class="w-full h-32 max-h-40 border-2 border-dashed pulse-border-violet rounded-2xl bg-surface-container-lowest/60 flex flex-col items-center justify-center px-4 py-3 text-center cursor-pointer transition-all duration-300 hover:bg-secondary-container/10">
+                  <div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-2xl text-primary-fixed">cloud_upload</span>
                   </div>
-                  <h4 class="text-xl font-semibold text-on-surface mb-2">Awaiting Contract Ingestion...</h4>
-                  <p class="text-sm text-on-surface-variant">Drop PDF or DOCX here, or click to choose a file.</p>
-                  <p class="mt-3 text-[11px] uppercase tracking-[0.25em] text-on-surface-variant">Supported: .pdf, .docx</p>
+                  <h4 class="text-sm font-semibold text-on-surface mb-1">Awaiting Contract Ingestion...</h4>
+                  <p class="text-xs text-on-surface-variant">Drop PDF or DOCX here, or click to choose a file.</p>
+                  <p class="mt-2 text-[10px] uppercase tracking-[0.25em] text-on-surface-variant">Supported: .pdf, .docx</p>
                 </label>
                 <input id="contractUpload" type="file" accept=".pdf,.docx" class="sr-only" />
               </div>
             </div>
 
-            <div class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
-              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-container to-transparent opacity-50"></div>
-              <div class="p-6 border-b border-outline/20 bg-primary/5 flex items-center justify-between">
-                <h3 class="text-xs uppercase tracking-[0.2em] text-primary-fixed">Neural Telemetry</h3>
-                <span class="material-symbols-outlined text-primary-fixed text-sm">terminal</span>
+            <div class="glass-panel rounded-[2rem] overflow-hidden border border-white/10 p-8 h-[450px] overflow-y-auto">
+              <div class="flex items-start justify-between gap-4 mb-8">
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.35em] text-primary-fixed">EXTRACTED CLAUSE ANALYTICS</p>
+                  <h3 class="mt-2 text-2xl font-semibold text-on-surface">Contract intelligence workspace</h3>
+                </div>
+                <span class="material-symbols-outlined text-primary-fixed text-3xl">article</span>
               </div>
-              <div id="telemetryConsole" class="flex-1 p-6 bg-[#050914] text-sm overflow-y-auto space-y-3">
-                <div class="terminal-line">
-                  <span>14:02:41</span>
-                  <span class="text-green-400/80">[SYSTEM] Initialization sequence complete.</span>
-                </div>
-                <div class="terminal-line">
-                  <span>14:02:45</span>
-                  <span class="text-on-surface-variant">[SCAN] Reading target nodes...</span>
-                </div>
-                <div class="terminal-line">
-                  <span>14:02:48</span>
-                  <span class="text-amber-400/80">[MODEL] Running multi-agent validation...</span>
-                </div>
-                <div class="terminal-line">
-                  <span>14:02:51</span>
-                  <span class="text-amber-400/80">[EXEC] Quantifying risk vectors...</span>
-                </div>
-                <div class="terminal-line">
-                  <span class="text-primary-fixed">_</span>
-                </div>
-              </div>
+
+              <div id="extractedClauseContent" class="mt-6 min-h-[240px] w-full text-left text-on-surface-variant"></div>
             </div>
 
-            <div class="lg:col-span-4 glass-panel rounded-3xl flex flex-col overflow-hidden relative">
-              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500/50 to-transparent opacity-50"></div>
-              <div class="p-6 border-b border-outline/20 bg-primary/5 flex items-center justify-between">
-                <h3 class="text-xs uppercase tracking-[0.2em] text-amber-400">Risk Matrix</h3>
-                <span class="material-symbols-outlined text-amber-400 text-sm">warning</span>
-              </div>
-              <div class="flex-1 p-6 flex flex-col gap-6 holographic-radial">
-                <div class="flex-1 flex flex-col items-center justify-center relative">
-                  <div class="w-48 h-48 rounded-full border-4 border-surface-container border-t-amber-500 border-r-amber-500 rotate-45 shadow-[0_0_30px_rgba(245,158,11,0.2)] flex items-center justify-center before:content-[''] before:absolute before:inset-2 before:rounded-full before:border-2 before:border-dashed before:border-outline/30">
-                    <div class="rotate-[-45deg] text-center">
-                      <div class="text-5xl font-bold text-amber-400 tracking-tighter drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">82%</div>
-                      <div class="text-xs uppercase tracking-[0.2em] text-amber-400/70 mt-1">Risk Score</div>
+            <div class="w-full mt-auto">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-panel rounded-[1.5rem] border border-white/10 p-5 min-h-[180px] flex items-center justify-center">
+                  <div class="flex flex-col items-center justify-center text-center">
+                    <div id="riskGaugeCircle" class="relative w-36 h-36 rounded-full border-[10px] border-surface-container border-t-amber-500 border-r-amber-500 rotate-45 shadow-[0_0_30px_rgba(245,158,11,0.2)] flex items-center justify-center">
+                      <div class="rotate-[-45deg] text-center">
+                        <div id="riskScoreValue" class="text-4xl font-bold text-amber-400 tracking-tighter">82%</div>
+                        <div class="text-[11px] uppercase tracking-[0.3em] text-amber-400/70 mt-1">Risk Score</div>
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div class="grid grid-cols-1 gap-4 mt-auto">
-                  <div class="bg-surface-container/70 border border-amber-500/20 rounded-3xl p-4 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                      <div class="w-1 h-8 bg-amber-500/50 rounded-full"></div>
-                      <div>
-                        <div class="text-xs uppercase tracking-[0.2em] text-on-surface-variant">Vendor Lock-in</div>
-                        <div class="font-semibold text-amber-400">82%</div>
-                      </div>
-                    </div>
-                    <span class="material-symbols-outlined text-amber-500/50">lock</span>
+
+                <div class="glass-panel rounded-[1.5rem] border border-white/10 p-5 min-h-[180px] flex flex-col justify-center">
+                  <div class="text-[11px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Vendor Lock-in</div>
+                  <div id="vendorLockInValue" class="font-semibold text-amber-400 text-xl">82%</div>
+                  <p id="vendorLockInMeta" class="text-sm text-on-surface-variant mt-2">Projected concentration and migration friction over the contract lifecycle.</p>
+                </div>
+
+                <div class="glass-panel rounded-[1.5rem] border border-white/10 p-5 min-h-[180px] flex flex-col justify-center">
+                  <div class="text-[11px] uppercase tracking-[0.3em] text-on-surface-variant mb-2">Est. 3-Year Exposure</div>
+                  <div id="exposureValue" class="font-semibold text-primary-fixed text-xl">$180,000</div>
+                  <p id="exposureMeta" class="text-sm text-on-surface-variant mt-2">Estimated downstream cost from renewals, penalties, and migration friction.</p>
+                </div>
+              </div>
+
+              <div class="glass-panel rounded-[1.5rem] border border-white/10 overflow-hidden w-full mt-6 min-h-[220px] max-h-[320px] flex flex-col">
+                <div class="p-4 border-b border-white/10 bg-primary/5 flex items-center justify-between">
+                  <h3 class="text-[11px] uppercase tracking-[0.3em] text-primary-fixed">Neural Telemetry</h3>
+                  <span class="material-symbols-outlined text-primary-fixed text-sm">terminal</span>
+                </div>
+                <div id="telemetryConsole" class="p-4 bg-[#050914] text-sm overflow-y-auto space-y-3 flex-1">
+                  <div class="terminal-line">
+                    <span>14:02:41</span>
+                    <span class="text-green-400/80">[SYSTEM] Initialization sequence complete.</span>
                   </div>
-                  <div class="bg-surface-container/70 border border-primary/20 rounded-3xl p-4 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                      <div class="w-1 h-8 bg-primary/50 rounded-full"></div>
-                      <div>
-                        <div class="text-xs uppercase tracking-[0.2em] text-on-surface-variant">Est. 3-Year Exposure</div>
-                        <div class="font-semibold text-primary-fixed">$180,000</div>
-                      </div>
-                    </div>
-                    <span class="material-symbols-outlined text-primary/50">payments</span>
+                  <div class="terminal-line">
+                    <span>14:02:45</span>
+                    <span class="text-on-surface-variant">[SCAN] Reading target nodes...</span>
+                  </div>
+                  <div class="terminal-line">
+                    <span>14:02:48</span>
+                    <span class="text-amber-400/80">[MODEL] Running multi-agent validation...</span>
                   </div>
                 </div>
               </div>
@@ -843,6 +851,14 @@
     const ctaToDashboard = document.getElementById("ctaToDashboard");
     const contractUpload = document.getElementById("contractUpload");
     const telemetryConsole = document.getElementById("telemetryConsole");
+    const extractedClauseContent = document.getElementById("extractedClauseContent");
+    const uploadStatusLabel = document.querySelector('label[for="contractUpload"]');
+    const riskGaugeCircle = document.getElementById("riskGaugeCircle");
+    const riskScoreValue = document.getElementById("riskScoreValue");
+    const vendorLockInValue = document.getElementById("vendorLockInValue");
+    const vendorLockInMeta = document.getElementById("vendorLockInMeta");
+    const exposureValue = document.getElementById("exposureValue");
+    const exposureMeta = document.getElementById("exposureMeta");
 
     function setActiveView(viewId) {
       panes.forEach((pane) => {
@@ -888,6 +904,19 @@
         .replace(/'/g, "&#039;");
     }
 
+    function sanitizeDisplayText(value) {
+      if (value === null || value === undefined) return "";
+
+      return String(value)
+        .replace(/\r/g, "")
+        .replace(/={2,}/g, "")
+        .split("\n")
+        .filter((line) => !/^[=\-*_#]{3,}$/.test(line.trim()))
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
     function formatJsonToHtml(obj) {
       if (Array.isArray(obj)) {
         return obj
@@ -913,6 +942,190 @@
       }
 
       return `<strong>value:</strong> ${escapeHtml(String(obj))}<br>`;
+    }
+
+    function renderExtractedClausePlaceholder(message = "Awaiting contract upload to extract clauses...") {
+      if (!extractedClauseContent) return;
+      extractedClauseContent.innerHTML = `
+        <div class="mx-auto mt-2 flex min-h-[220px] max-w-xl items-center justify-center rounded-2xl border border-white/10 bg-background/40 p-6 text-center">
+          <p class="text-lg text-on-surface">${escapeHtml(message)}</p>
+        </div>
+      `;
+    }
+
+    function resetUploadStatus() {
+      if (!uploadStatusLabel) return;
+      uploadStatusLabel.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center mb-2">
+          <span class="material-symbols-outlined text-2xl text-primary-fixed">cloud_upload</span>
+        </div>
+        <h4 class="text-sm font-semibold text-on-surface mb-1">Awaiting Contract Ingestion...</h4>
+        <p class="text-xs text-on-surface-variant">Drop PDF or DOCX here, or click to choose a file.</p>
+        <p class="mt-2 text-[10px] uppercase tracking-[0.25em] text-on-surface-variant">Supported: .pdf, .docx</p>
+      `;
+    }
+
+    function updateUploadStatus(fileName, state = "success") {
+      if (!uploadStatusLabel) return;
+
+      if (state === "success") {
+        uploadStatusLabel.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-emerald-500/15 flex items-center justify-center mb-2">
+            <span class="material-symbols-outlined text-2xl text-emerald-400">check_circle</span>
+          </div>
+          <h4 class="text-sm font-semibold text-emerald-300 mb-1">✓ ${escapeHtml(fileName || "Contract") } Processed Successfully</h4>
+          <p class="text-xs text-emerald-200/80">The contract has been analyzed and the dashboard is now live.</p>
+        `;
+        return;
+      }
+
+      if (state === "error") {
+        uploadStatusLabel.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-error/15 flex items-center justify-center mb-2">
+            <span class="material-symbols-outlined text-2xl text-error">error</span>
+          </div>
+          <h4 class="text-sm font-semibold text-error mb-1">Upload Failed</h4>
+          <p class="text-xs text-on-surface-variant">Please try again with a valid PDF or DOCX contract.</p>
+        `;
+      }
+    }
+
+    function normalizeClauseSectionValue(data, keys) {
+      if (!data || typeof data !== "object") return "";
+
+      for (const key of keys) {
+        const value = data?.[key];
+        if (typeof value === "string" && value.trim()) return value.trim();
+        if (typeof value === "number") return String(value);
+        if (value && typeof value === "object") {
+          if (typeof value.text === "string" && value.text.trim()) return value.text.trim();
+          if (typeof value.summary === "string" && value.summary.trim()) return value.summary.trim();
+          if (typeof value.description === "string" && value.description.trim()) return value.description.trim();
+          if (typeof value.value === "string" && value.value.trim()) return value.value.trim();
+        }
+      }
+
+      return "";
+    }
+
+    function formatClauseLabel(key) {
+      return String(key)
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    function buildClauseSections(responseData) {
+      const parsedSections = responseData?.parsed_sections || responseData?.parsedSections || {};
+      const rawText = typeof responseData?.raw_text === "string" ? responseData.raw_text.trim() : "";
+      const fileName = typeof responseData?.file_name === "string" ? responseData.file_name : "";
+      const sections = [];
+
+      Object.entries(parsedSections).forEach(([key, value]) => {
+        if (!value) return;
+        const body = typeof value === "string"
+          ? value
+          : (value && typeof value === "object" ? (value.text || value.summary || value.description || JSON.stringify(value)) : String(value));
+        sections.push({ label: formatClauseLabel(key), content: sanitizeDisplayText(String(body).trim()) });
+      });
+
+      if (!sections.length && rawText) {
+        const cleanedText = sanitizeDisplayText(rawText.length > 900 ? `${rawText.slice(0, 900)}…` : rawText);
+        sections.push({
+          label: fileName ? `Contract Context (${fileName})` : "Contract Context",
+          content: cleanedText
+        });
+      }
+
+      return sections;
+    }
+
+    function renderExtractedClauses(responseData) {
+      if (!extractedClauseContent) return;
+
+      const sections = buildClauseSections(responseData);
+      if (!sections.length) {
+        renderExtractedClausePlaceholder("No clause data was returned by the backend yet.");
+        return;
+      }
+
+      const content = document.createElement("div");
+      content.className = "w-full space-y-6 text-[15px] leading-8 text-on-surface-variant";
+
+      sections.forEach((section) => {
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "rounded-2xl border border-white/10 bg-background/30 p-5";
+        const cleanedContent = sanitizeDisplayText(section.content);
+        sectionEl.innerHTML = `
+          <h4 class="text-[11px] uppercase tracking-[0.3em] text-primary-fixed mb-3">${escapeHtml(section.label)}</h4>
+          <p class="text-on-surface">${escapeHtml(cleanedContent).replace(/\n/g, "<br>")}</p>
+        `;
+        content.appendChild(sectionEl);
+      });
+
+      extractedClauseContent.innerHTML = "";
+      extractedClauseContent.appendChild(content);
+    }
+
+    function formatMetricValue(rawValue, fallbackText = "n/a") {
+      if (rawValue === null || rawValue === undefined || rawValue === "") return fallbackText;
+      if (typeof rawValue === "number") {
+        return new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0
+        }).format(rawValue);
+      }
+      if (typeof rawValue === "string") {
+        const trimmed = rawValue.trim();
+        if (/^\d+(\.\d+)?%$/.test(trimmed)) return trimmed;
+        if (/^\$/.test(trimmed)) return trimmed;
+        const numeric = Number(trimmed.replace(/[^0-9.-]+/g, ""));
+        if (Number.isFinite(numeric)) {
+          return new Intl.NumberFormat(undefined, {
+            style: "currency",
+            currency: "USD",
+            maximumFractionDigits: 0
+          }).format(numeric);
+        }
+        return trimmed;
+      }
+      return String(rawValue);
+    }
+
+    function updateMetrics(responseData) {
+      const financial = responseData?.financial_analysis || responseData?.metrics || responseData?.analysis || {};
+      const riskScore = responseData?.risk_score ?? financial?.risk_score ?? financial?.overall_score ?? responseData?.overall_score ?? 82;
+      const lockedCapital = responseData?.locked_capital ?? financial?.locked_capital ?? financial?.vendor_lock_in_probability ?? responseData?.vendor_lock_in_probability ?? "$180,000";
+      const exposure = responseData?.estimated_3year_exposure ?? financial?.estimated_3year_exposure ?? responseData?.exposure ?? "$180,000";
+      const rateHike = responseData?.rate_hike ?? financial?.rate_hike ?? financial?.compounding_excess ?? responseData?.compounding_excess ?? "12%";
+
+      const numericRisk = Number(riskScore);
+      const safeRisk = Number.isFinite(numericRisk) ? Math.min(100, Math.max(0, numericRisk)) : 82;
+
+      if (riskScoreValue) {
+        riskScoreValue.textContent = `${safeRisk}%`;
+      }
+
+      if (riskGaugeCircle) {
+        const color = safeRisk >= 75 ? "#fbbf24" : safeRisk >= 50 ? "#38bdf8" : "#34d399";
+        riskGaugeCircle.style.borderTopColor = color;
+        riskGaugeCircle.style.borderRightColor = safeRisk >= 50 ? color : "rgba(255,255,255,0.16)";
+        riskGaugeCircle.style.boxShadow = `0 0 30px ${color}33`;
+        riskScoreValue && (riskScoreValue.style.color = color);
+      }
+
+      if (vendorLockInValue) {
+        vendorLockInValue.textContent = formatMetricValue(lockedCapital, "$0");
+      }
+      if (vendorLockInMeta) {
+        vendorLockInMeta.textContent = `Locked capital signal: ${formatMetricValue(rateHike, "n/a")}`;
+      }
+      if (exposureValue) {
+        exposureValue.textContent = formatMetricValue(exposure, "$0");
+      }
+      if (exposureMeta) {
+        exposureMeta.textContent = `Rate hike context: ${formatMetricValue(rateHike, "n/a")}`;
+      }
     }
 
     function formatTelemetryText(text) {
@@ -968,7 +1181,12 @@
     }
 
     async function uploadContract(file) {
-      if (!file) return;
+      if (!file) {
+        renderExtractedClausePlaceholder();
+        resetUploadStatus();
+        return;
+      }
+
       addTelemetryLine(`[UPLOAD] Queued contract: ${file.name}`, "text-primary-fixed");
       const formData = new FormData();
       formData.append("file", file);
@@ -985,17 +1203,35 @@
         });
 
         const text = await response.text();
-        const payload = text || "[no body]";
+        let payload = text || "[no body]";
+
         if (!response.ok) {
           throw new Error(`${response.status} ${response.statusText}: ${payload}`);
         }
 
+        try {
+          payload = JSON.parse(text);
+        } catch (error) {
+          payload = text || "[no body]";
+        }
+
         addTelemetryLine(
-          `[SIMULATE] Response received: ${payload}`,
+          `[SIMULATE] Response received: ${typeof payload === "string" ? payload : JSON.stringify(payload)}`,
           "text-emerald-300"
         );
+
+        if (payload && typeof payload === "object") {
+          updateUploadStatus(file.name, "success");
+          updateMetrics(payload);
+          renderExtractedClauses(payload);
+        } else {
+          updateUploadStatus(file.name, "error");
+          renderExtractedClausePlaceholder("The backend responded, but no structured clause data was returned.");
+        }
       } catch (error) {
         addTelemetryLine(`[ERROR] ${error.message}`, "text-error");
+        updateUploadStatus(file.name, "error");
+        renderExtractedClausePlaceholder("The contract upload failed. Please try again.");
       }
     }
 
@@ -1014,6 +1250,8 @@
       contractUpload.click();
     });
 
+    resetUploadStatus();
+    renderExtractedClausePlaceholder();
     setActiveView("landing");
   </script>
 </body>
